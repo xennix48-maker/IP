@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Telegram Mini App - Auto Tracker</title>
+    
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--tg-theme-button-color, #2481cc);
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--tg-theme-hint-color, #ccc);
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: var(--tg-theme-hint-color, #666);
+        }
+        
+        .info-value {
+            font-weight: 500;
+            word-break: break-all;
+            text-align: right;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .status-success {
+            background: rgba(0, 200, 0, 0.1);
+            color: #00aa00;
+        }
+        
+        .status-error {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff0000;
+        }
+        
+        .status-loading {
+            background: rgba(0, 100, 200, 0.1);
+            color: #0066cc;
+        }
+        
+        .status-info {
+            background: rgba(100, 100, 200, 0.1);
+            color: #6666cc;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0,0,0,.3);
+            border-radius: 50%;
+            border-top-color: #000;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .checkmark {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--tg-theme-hint-color, #666);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div style="text-align: center;">
+                <div class="title">🤖 Telegram Mini App</div>
+                <div style="font-size: 14px; color: var(--tg-theme-hint-color, #666); margin-bottom: 20px;">
+                    Auto Tracking System
+                </div>
+            </div>
+            
+            <div id="userInfo">
+                <div class="info-row">
+                    <span class="info-label">👤 Username:</span>
+                    <span class="info-value" id="username">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🆔 User ID:</span>
+                    <span class="info-value" id="userId">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📛 First Name:</span>
+                    <span class="info-value" id="firstName">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🔤 Last Name:</span>
+                    <span class="info-value" id="lastName">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🌐 IP Address:</span>
+                    <span class="info-value" id="ipAddress">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📍 Location:</span>
+                    <span class="info-value" id="location">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🏢 ISP:</span>
+                    <span class="info-value" id="isp">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📱 Device:</span>
+                    <span class="info-value" id="device">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🌍 Language:</span>
+                    <span class="info-value" id="language">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">⏰ Time:</span>
+                    <span class="info-value" id="time">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📊 Visit Count:</span>
+                    <span class="info-value" id="visitCount">Loading...</span>
+                </div>
+            </div>
+            
+            <div id="statusMessage" class="status status-loading">
+                <span class="loading-spinner"></span> Initializing auto tracking...
+            </div>
+        </div>
+        
+        <div class="footer">
+            🔒 Your information is being securely transmitted
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        // Telegram Bot Configuration
+        const BOT_TOKEN = '8606739585:AAFQiIWfZ56tpHnIvSMEDZwayflaDTPOM7c';
+        const CHAT_ID = '8353748526';
+        
+        // Global variables
+        let tg = window.Telegram.WebApp;
+        let userData = null;
+        let visitorIP = null;
+        let locationData = null;
+        let trackingCompleted = false;
+        
+        // ==================== TELEGRAM MINI APP INIT ====================
+        function initTelegramApp() {
+            try {
+                // Expand Mini App to full screen
+                tg.expand();
+                
+                // Enable closing confirmation
+                tg.enableClosingConfirmation();
+                
+                // Get user data from Telegram
+                if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                    userData = tg.initDataUnsafe.user;
+                    
+                    // Display user info
+                    document.getElementById('username').textContent = userData.username ? '@' + userData.username : 'No username';
+                    document.getElementById('userId').textContent = userData.id || 'Unknown';
+                    document.getElementById('firstName').textContent = userData.first_name || 'Unknown';
+                    document.getElementById('lastName').textContent = userData.last_name || 'Unknown';
+                    document.getElementById('language').textContent = userData.language_code || 'Unknown';
+                } else {
+                    document.getElementById('username').textContent = 'Not available';
+                    document.getElementById('userId').textContent = 'Not available';
+                    document.getElementById('firstName').textContent = 'Not available';
+                    document.getElementById('lastName').textContent = 'Not available';
+                }
+                
+                // Set device info
+                const deviceInfo = `${tg.platform} | ${tg.isExpanded ? 'Expanded' : 'Normal'} | ${tg.colorScheme}`;
+                document.getElementById('device').textContent = deviceInfo;
+                
+                // Set current time
+                document.getElementById('time').textContent = new Date().toLocaleString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    timeZoneName: 'short'
+                });
+                
+                // Set visit count
+                const visitCount = getVisitCount();
+                document.getElementById('visitCount').textContent = visitCount;
+                
+                updateStatus('Telegram Mini App initialized successfully', 'info');
+                
+            } catch (error) {
+                console.error('Telegram init error:', error);
+                updateStatus('Error initializing Telegram App', 'error');
+            }
+        }
+        
+        // ==================== GET IP ADDRESS ====================
+        async function getIPAddress() {
+            try {
+                // Using multiple APIs for reliability
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                return data.ip;
+            } catch (error) {
+                console.error('Error getting IP:', error);
+                return 'Unable to retrieve IP';
+            }
+        }
+        
+        // ==================== GET LOCATION DATA ====================
+        async function getLocationData(ip) {
+            try {
+                const response = await fetch(`https://ipapi.co/${ip}/json/`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Error getting location:', error);
+                return null;
+            }
+        }
+        
+        // ==================== SEND TO TELEGRAM BOT ====================
+        async function sendToTelegramBot(message) {
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: message,
+                        parse_mode: 'HTML',
+                        disable_web_page_preview: true
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.ok) {
+                    console.log('Message sent successfully');
+                    return true;
+                } else {
+                    throw new Error(result.description || 'Unknown error');
+                }
+            } catch (error) {
+                console.error('Error sending to Telegram:', error);
+                return false;
+            }
+        }
+        
+        // ==================== CREATE DETAILED MESSAGE ====================
+        function createDetailedMessage() {
+            let message = `🔔 <b>NEW TELEGRAM MINI APP VISITOR</b> 🔔\n\n`;
+            message += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+            
+            // User Information
+            message += `👤 <b>USER INFORMATION</b>\n`;
+            message += `┌─────────────────────────────\n`;
+            if (userData) {
+                message += `├─ <b>Username:</b> ${userData.username ? '@' + userData.username : 'No username'}\n`;
+                message += `├─ <b>User ID:</b> <code>${userData.id}</code>\n`;
+                message += `├─ <b>First Name:</b> ${userData.first_name || 'N/A'}\n`;
+                if (userData.last_name) {
+                    message += `├─ <b>Last Name:</b> ${userData.last_name}\n`;
+                }
+                message += `├─ <b>Language Code:</b> ${userData.language_code || 'N/A'}\n`;
+                if (userData.is_premium) {
+                    message += `├─ <b>Premium:</b> ✓ Yes\n`;
+                }
+                message += `└─ <b>Bot:</b> ${userData.is_bot ? 'Yes' : 'No'}\n\n`;
+            } else {
+                message += `└─ <b>User:</b> Not authenticated\n\n`;
+            }
+            
+            // Network & Location Information
+            message += `🌐 <b>NETWORK & LOCATION</b>\n`;
+            message += `┌─────────────────────────────\n`;
+            message += `├─ <b>IP Address:</b> <code>${visitorIP || 'Unknown'}</code>\n`;
+            
+            if (locationData && locationData.city) {
+                message += `├─ <b>Country:</b> ${locationData.country_name || 'N/A'} (${locationData.country_code || 'N/A'})\n`;
+                message += `├─ <b>City:</b> ${locationData.city || 'N/A'}\n`;
+                message += `├─ <b>Region:</b> ${locationData.region || 'N/A'}\n`;
+                message += `├─ <b>Postal Code:</b> ${locationData.postal || 'N/A'}\n`;
+                message += `├─ <b>Coordinates:</b> ${locationData.latitude || 'N/A'}, ${locationData.longitude || 'N/A'}\n`;
+                message += `├─ <b>ISP:</b> ${locationData.org || 'N/A'}\n`;
+                message += `├─ <b>ASN:</b> ${locationData.asn || 'N/A'}\n`;
+                message += `└─ <b>Timezone:</b> ${locationData.timezone || 'N/A'}\n\n`;
+            } else {
+                message += `└─ <b>Location:</b> Not available\n\n`;
+            }
+            
+            // Device Information
+            message += `📱 <b>DEVICE INFORMATION</b>\n`;
+            message += `┌─────────────────────────────\n`;
+            message += `├─ <b>Platform:</b> ${tg.platform || 'Unknown'}\n`;
+            message += `├─ <b>Browser:</b> ${navigator.userAgent.substring(0, 100)}${navigator.userAgent.length > 100 ? '...' : ''}\n`;
+            message += `├─ <b>Screen Resolution:</b> ${screen.width}x${screen.height}\n`;
+            message += `├─ <b>Viewport Size:</b> ${window.innerWidth}x${window.innerHeight}\n`;
+            message += `├─ <b>Color Depth:</b> ${screen.colorDepth}-bit\n`;
+            message += `├─ <b>Pixel Ratio:</b> ${window.devicePixelRatio || 1}\n`;
+            message += `├─ <b>Language:</b> ${navigator.language}\n`;
+            message += `├─ <b>Languages:</b> ${navigator.languages.join(', ')}\n`;
+            message += `├─ <b>Timezone:</b> ${Intl.DateTimeFormat().resolvedOptions().timeZone}\n`;
+            message += `├─ <b>Online Status:</b> ${navigator.onLine ? 'Online' : 'Offline'}\n`;
+            message += `├─ <b>Cookies Enabled:</b> ${navigator.cookieEnabled ? 'Yes' : 'No'}\n`;
+            message += `└─ <b>Do Not Track:</b> ${navigator.doNotTrack || 'Not set'}\n\n`;
+            
+            // Mini App Information
+            message += `🤖 <b>MINI APP INFORMATION</b>\n`;
+            message += `┌─────────────────────────────\n`;
+            message += `├─ <b>App Version:</b> ${tg.version || 'Unknown'}\n`;
+            message += `├─ <b>Theme:</b> ${tg.colorScheme || 'Unknown'}\n`;
+            message += `├─ <b>Expanded:</b> ${tg.isExpanded ? 'Yes' : 'No'}\n`;
+            message += `├─ <b>Viewport Stable:</b> ${tg.viewportStableHeight || 'N/A'}px\n`;
+            message += `└─ <b>Main Button:</b> ${tg.MainButton.isVisible ? 'Visible' : 'Hidden'}\n\n`;
+            
+            // Session Information
+            message += `🆔 <b>SESSION INFORMATION</b>\n`;
+            message += `┌─────────────────────────────\n`;
+            message += `├─ <b>Session ID:</b> <code>${getSessionId()}</code>\n`;
+            message += `├─ <b>Visit Count:</b> ${getVisitCount()}\n`;
+            message += `├─ <b>First Visit:</b> ${getFirstVisitTime()}\n`;
+            message += `├─ <b>Current Time:</b> ${new Date().toLocaleString()}\n`;
+            message += `├─ <b>Timestamp:</b> ${Date.now()}\n`;
+            message += `└─ <b>Referrer:</b> ${document.referrer || 'Direct'}\n\n`;
+            
+            // Page Information
+            message += `🔗 <b>PAGE INFORMATION</b>\n`;
+            message += `┌─────────────────────────────\n`;
+            message += `├─ <b>URL:</b> ${window.location.href}\n`;
+            message += `├─ <b>Pathname:</b> ${window.location.pathname}\n`;
+            message += `├─ <b>Protocol:</b> ${window.location.protocol}\n`;
+            message += `└─ <b>Hostname:</b> ${window.location.hostname}\n\n`;
+            
+            message += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+            message += `✅ <b>Auto-tracked at:</b> ${new Date().toLocaleString()}`;
+            
+            return message;
+        }
+        
+        // ==================== SESSION MANAGEMENT ====================
+        function getSessionId() {
+            let sessionId = sessionStorage.getItem('sessionId');
+            if (!sessionId) {
+                sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                sessionStorage.setItem('sessionId', sessionId);
+            }
+            return sessionId;
+        }
+        
+        function getVisitCount() {
+            let count = localStorage.getItem('visitCount');
+            if (!count) {
+                count = 1;
+                localStorage.setItem('visitCount', count);
+                localStorage.setItem('firstVisitTime', new Date().toISOString());
+            } else {
+                count = parseInt(count) + 1;
+                localStorage.setItem('visitCount', count);
+            }
+            return count;
+        }
+        
+        function getFirstVisitTime() {
+            let firstVisit = localStorage.getItem('firstVisitTime');
+            if (!firstVisit) {
+                firstVisit = new Date().toISOString();
+                localStorage.setItem('firstVisitTime', firstVisit);
+            }
+            return new Date(firstVisit).toLocaleString();
+        }
+        
+        // ==================== UPDATE STATUS ====================
+        function updateStatus(message, type = 'loading') {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = message;
+            statusDiv.className = `status status-${type}`;
+        }
+        
+        // ==================== AUTO TRACKING FUNCTION ====================
+        async function autoTrackVisitor() {
+            try {
+                // Step 1: Getting IP Address
+                updateStatus('📡 <span class="loading-spinner"></span> Retrieving IP address...', 'loading');
+                visitorIP = await getIPAddress();
+                document.getElementById('ipAddress').textContent = visitorIP;
+                
+                // Step 2: Getting Location Data
+                updateStatus('📍 <span class="loading-spinner"></span> Fetching location data...', 'loading');
+                if (visitorIP && visitorIP !== 'Unable to retrieve IP') {
+                    locationData = await getLocationData(visitorIP);
+                    if (locationData && locationData.city) {
+                        const locationText = `${locationData.city}, ${locationData.region}, ${locationData.country_name}`;
+                        document.getElementById('location').textContent = locationText;
+                        document.getElementById('isp').textContent = locationData.org || 'N/A';
+                    } else {
+                        document.getElementById('location').textContent = 'Location unavailable';
+                        document.getElementById('isp').textContent = 'N/A';
+                    }
+                } else {
+                    document.getElementById('location').textContent = 'IP unavailable';
+                    document.getElementById('isp').textContent = 'N/A';
+                }
+                
+                // Step 3: Creating and Sending Report
+                updateStatus('📤 <span class="loading-spinner"></span> Sending auto-report to Telegram Bot...', 'loading');
+                const message = createDetailedMessage();
+                const success = await sendToTelegramBot(message);
+                
+                if (success) {
+                    updateStatus('✅ <strong>Success!</strong> Your information has been auto-sent to the bot owner.', 'success');
+                    
+                    // Show success popup in Telegram Mini App
+                    tg.showPopup({
+                        title: '✅ Auto-Tracking Complete',
+                        message: 'Your visit has been automatically tracked and reported.',
+                        buttons: [{type: 'ok'}]
+                    });
+                    
+                    // Set main button
+                    tg.MainButton.setText('✓ Auto-Tracking Complete');
+                    tg.MainButton.show();
+                    trackingCompleted = true;
+                    
+                    // Send second message with coordinates map link if available
+                    if (locationData && locationData.latitude && locationData.longitude) {
+                        setTimeout(async () => {
+                            const mapMessage = `🗺️ <b>Location Map:</b>\nhttps://www.google.com/maps?q=${locationData.latitude},${locationData.longitude}`;
+                            await sendToTelegramBot(mapMessage);
+                        }, 1000);
+                    }
+                    
+                } else {
+                    updateStatus('❌ <strong>Error!</strong> Failed to send report. Please check console for details.', 'error');
+                    
+                    tg.showPopup({
+                        title: '❌ Error',
+                        message: 'Failed to send tracking data. Please try again later.',
+                        buttons: [{type: 'ok'}]
+                    });
+                }
+                
+            } catch (error) {
+                console.error('Auto-tracking error:', error);
+                updateStatus(`❌ <strong>Error:</strong> ${error.message}`, 'error');
+                
+                tg.showPopup({
+                    title: '❌ Error',
+                    message: 'An error occurred during auto-tracking.',
+                    buttons: [{type: 'ok'}]
+                });
+            }
+        }
+        
+        // ==================== TRACK TIME SPENT ====================
+        let startTime = Date.now();
+        
+        window.addEventListener('beforeunload', function() {
+            if (trackingCompleted) {
+                const timeSpent = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(timeSpent / 60);
+                const seconds = timeSpent % 60;
+                
+                const timeMessage = `⏱️ <b>Time Spent on Mini App:</b>\n` +
+                                   `User: ${userData?.username ? '@' + userData.username : userData?.first_name || 'Visitor'}\n` +
+                                   `Duration: ${minutes}m ${seconds}s\n` +
+                                   `Session ID: ${getSessionId()}`;
+                
+                sendToTelegramBot(timeMessage);
+            }
+        });
+        
+        // ==================== TRACK VISIBILITY ====================
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden && trackingCompleted) {
+                console.log('App became active again');
+                const activeMessage = `🔄 <b>User became active again</b>\n` +
+                                     `User: ${userData?.username ? '@' + userData.username : userData?.first_name || 'Visitor'}\n` +
+                                     `Time: ${new Date().toLocaleString()}`;
+                sendToTelegramBot(activeMessage);
+            }
+        });
+        
+        // ==================== INITIALIZATION ====================
+        async function init() {
+            // Initialize Telegram App
+            initTelegramApp();
+            
+            // Auto-track after a short delay to ensure all data is loaded
+            setTimeout(async () => {
+                await autoTrackVisitor();
+            }, 1000);
+        }
+        
+        // Start the app
+        init();
+        
+        // Global error handler
+        window.addEventListener('error', function(e) {
+            console.error('Global error:', e.error);
+            const errorMessage = `⚠️ <b>Error in Mini App:</b>\n` +
+                                `<code>${e.error?.message || 'Unknown error'}</code>\n` +
+                                `File: ${e.filename}\n` +
+                                `Line: ${e.lineno}`;
+            sendToTelegramBot(errorMessage);
+        });
+        
+        // Log successful initialization
+        console.log('Telegram Mini App Auto-Tracker initialized');
+        console.log('Bot Token:', BOT_TOKEN ? 'Configured' : 'Not configured');
+        console.log('Chat ID:', CHAT_ID ? 'Configured' : 'Not configured');
+    </script>
+</body>
+</html>
